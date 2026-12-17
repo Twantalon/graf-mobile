@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>graf</title>
+<title>Spray</title>
 <meta name="claude:search" content="A minimal phone-only spray paint app: hold your finger on a portrait wall and spray paint that builds up into lit relief, with drips and splatter. Pick a colour, nozzle (standard, skinny, fat, calligraphy), size, drips, splatter, top-bottom mirror symmetry and wall colour, then save the wall as a PNG. Plain monochrome interface with hairline rules and small uppercase monospace labels, like a graffiti or spray can simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,7 +111,7 @@ const P = { color:"#111111", cap:"std", size:22, drips:.5, splat:.35, mirror:tru
 const COLORS = ["#111111","#f4f1ea","#e8322a","#ff7a00","#ffd000","#25b85c","#00a3e8","#2440d8","#8e44e0","#ff4f9a","#6e4a2e","#8c9096","#00f6ff"];
 const WALLS = [["#ffffff","white"],["#b9b6af","concrete"],["#222222","black"]];
 const NOZ = {std:"Stock", skinny:"Skinny", fat:"Fat", calli:"Calli"};
-const KEYS = ["color","cap","size","drips","splat","mirror","wall"];
+const KEYS = ["color","cap","size","drips","splat","mirror"];   // wall is not remembered: always opens on white
 try { const s = JSON.parse(localStorage.getItem("spray-settings")||"{}"); for (const k of KEYS) if (k in s && typeof s[k]===typeof P[k]) P[k]=s[k]; } catch(e){}
 const store = () => { try { const o={}; for (const k of KEYS) o[k]=P[k]; localStorage.setItem("spray-settings", JSON.stringify(o)); } catch(e){} };
 // ---------- GL ----------
@@ -457,7 +457,7 @@ wb.onclick=()=>{ if (wb.classList.contains("sure")){ wipe(); arm(false); toast("
   async function saveBlob(filename, blob){
     if (dl) return dl.save({filename, data:blob});
     const file = new File([blob], filename, {type:"image/png"});
-    if (navigator.canShare && navigator.canShare({files:[file]})){
+    if (!/Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files:[file]})){
       try { await navigator.share({files:[file]}); return; } catch(e){ if (e && e.name==="AbortError") return; }
     }
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
